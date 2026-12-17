@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ULTRON">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ULTRON — Assistant personnel</title>
+<style>
+:root{color-scheme:dark;--bg:#070b14;--panel:#101a2b;--line:#203650;--cyan:#51d9ff;--blue:#397bff;--muted:#8da4bf}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% 10%,#122743 0%,#080d18 52%,#050811 100%);color:#eef7ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:720px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 12px}
+.brand{letter-spacing:.28em;font-size:20px;font-weight:800;color:#eafaff}.sub{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-top:4px}
+.status{font-size:11px;color:#8ee9ff;border:1px solid #24536c;border-radius:20px;padding:7px 10px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.hero{text-align:center;padding:22px 0 18px}
+.core{width:148px;height:148px;margin:0 auto 17px;border-radius:50%;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#163e61 0%,#0b1c31 48%,#08111f 70%);border:1px solid #2e8cb7;box-shadow:0 0 28px #1686bd55,inset 0 0 30px #2b9ec455}
+.core:before,.core:after{content:"";position:absolute;border-radius:50%;inset:-9px;border:1px solid #45d7ff66;animation:pulse 3.2s ease-in-out infinite}.core:after{inset:-18px;border-color:#397bff55;animation-delay:1.2s}
+.core svg{width:72px;height:72px;filter:drop-shadow(0 0 10px #50dfff)}
+@keyframes pulse{0%,100%{transform:scale(.96);opacity:.45}50%{transform:scale(1.04);opacity:1}}
+.hero h1{font-size:21px;letter-spacing:.16em;margin:0}.hero p{color:var(--muted);font-size:13px;margin:8px 0 0}
+.chat{flex:1;min-height:180px;max-height:43vh;overflow:auto;padding:12px 2px 20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.bot{align-self:flex-start;background:#101e30;border:1px solid #1d3b56;border-bottom-left-radius:5px}
+.user{align-self:flex-end;background:linear-gradient(135deg,#174b78,#16366a);border:1px solid #2d75b2;border-bottom-right-radius:5px}
+.meta{font-size:10px;color:#8da4bf;margin-bottom:5px;letter-spacing:.08em}
+.composer{background:#0d1726;border:1px solid #24415d;border-radius:22px;padding:10px;margin:10px 0 8px;box-shadow:0 10px 35px #0006}
+textarea{width:100%;resize:none;min-height:48px;max-height:120px;background:transparent;border:0;outline:0;color:#f3faff;font:15px/1.4 inherit;padding:7px}
+.controls{display:flex;align-items:center;gap:8px}
+button{border:0;color:#eafaff;cursor:pointer;font:600 13px inherit}
+.tool{background:#14263b;border:1px solid #2b4b68;border-radius:14px;width:43px;height:43px;font-size:18px}
+.send{margin-left:auto;background:linear-gradient(135deg,#1c9ed0,#2865dd);border-radius:14px;padding:0 18px;height:43px}
+.tool.active{background:#6b2534;border-color:#f16d86}
+.hint{text-align:center;color:#7189a4;font-size:10px;padding:4px 0 14px}
+footer{display:flex;justify-content:center;gap:18px;padding:8px 0 14px;color:#7790aa;font-size:11px}
+footer span{display:flex;align-items:center;gap:5px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#14263b;border:1px solid #3b668b;padding:10px 14px;border-radius:12px;font-size:12px;display:none;max-width:90%;text-align:center}
+@media(min-width:600px){.app{padding-left:28px;padding-right:28px}.hero{padding-top:32px}.chat{max-height:48vh}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">ULTRON</div><div class="sub">PERSONAL INTELLIGENCE SYSTEM</div></div><div class="status">● INTERFACE ACTIVE</div></header>
+<main>
+<section class="hero">
+<div class="core" aria-label="ULTRON">
+<svg viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M50 8 78 24v32L50 83 22 56V24L50 8Z" stroke="#69e5ff" stroke-width="2"/><path d="M32 39 44 34 50 42 56 34 68 39 64 58 50 68 36 58 32 39Z" stroke="#b9f5ff" stroke-width="2"/><path d="M39 47h8m6 0h8M44 58l6 3 6-3" stroke="#65dcff" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="43" stroke="#3a9bd2" stroke-dasharray="3 5"/></svg>
+</div>
+<h1>À VOTRE SERVICE</h1><p>Assistant personnel · Voix & texte</p>
+</section>
+<section class="chat" id="chat" aria-live="polite">
+<div class="msg bot"><div class="meta">ULTRON · INITIALISATION</div>Bonjour. Je suis ULTRON. Mon interface est prête.\n\nTu peux écrire une commande ou utiliser le microphone si ton navigateur le permet. Mon moteur IA n'est pas encore connecté.</div>
+</section>
+</main>
+<section class="composer">
+<textarea id="prompt" rows="2" placeholder="Écris une commande à ULTRON…" aria-label="Commande écrite"></textarea>
+<div class="controls">
+<button class="tool" id="mic" aria-label="Commande vocale" title="Commande vocale">🎙</button>
+<button class="tool" id="speak" aria-label="Activer la lecture vocale" title="Lecture vocale">🔊</button>
+<button class="tool" id="clear" aria-label="Nouvelle conversation" title="Nouvelle conversation">＋</button>
+<button class="send" id="send">ENVOYER ➤</button>
+</div>
+</section>
+<div class="hint">Prototype local · Les automatisations et Claude seront connectés lors de la prochaine étape.</div>
+<footer><span>◈ Sécurisé par conception</span><span>◉ ULTRON Mobile v0.1</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('prompt'), toast=document.getElementById('toast');
+let lastBot="Bonjour. Je suis ULTRON. Mon interface est prête.";
+function notify(t){toast.textContent=t;toast.style.display='block';setTimeout(()=>toast.style.display='none',3000)}
+function add(text,who){const d=document.createElement('div');d.className='msg '+who; if(who==='bot'){const m=document.createElement('div');m.className='meta';m.textContent='ULTRON';d.appendChild(m);lastBot=text;}d.appendChild(document.createTextNode(text));chat.appendChild(d);chat.scrollTop=chat.scrollHeight;try{localStorage.setItem('ultronHistory',chat.innerHTML)}catch(e){}}
+function send(){const t=input.value.trim();if(!t)return;add(t,'user');input.value='';add("Commande reçue. Mon interface fonctionne, mais le moteur d'intelligence artificielle n'est pas encore connecté. À la prochaine étape, nous relierons ULTRON à un service IA et à ses outils d'automatisation.",'bot');}
+document.getElementById('send').addEventListener('click',send);
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+document.getElementById('clear').addEventListener('click',()=>{chat.innerHTML='';add('Nouvelle conversation. Je suis prêt à recevoir tes instructions.','bot');});
+document.getElementById('speak').addEventListener('click',()=>{if(!('speechSynthesis'in window)){notify('La lecture vocale n’est pas prise en charge par ce navigateur.');return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(lastBot);u.lang='fr-FR';u.rate=.94;const voices=speechSynthesis.getVoices();const v=voices.find(x=>x.lang.startsWith('fr')&&/male|homme/i.test(x.name))||voices.find(x=>x.lang.startsWith('fr'));if(v)u.voice=v;speechSynthesis.speak(u);});
+let recognition;
+document.getElementById('mic').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){notify('Dictée vocale non disponible ici. Utilise le micro du clavier iPhone.');return;}if(recognition){recognition.stop();recognition=null;document.getElementById('mic').classList.remove('active');return;}recognition=new SR();recognition.lang='fr-FR';recognition.interimResults=false;recognition.onresult=e=>{input.value=e.results[0][0].transcript;};recognition.onerror=()=>notify('Micro indisponible. Vérifie les autorisations ou utilise la dictée iPhone.');recognition.onend=()=>{recognition=null;document.getElementById('mic').classList.remove('active');};recognition.start();document.getElementById('mic').classList.add('active');notify('Je t’écoute…');});
+try{const saved=localStorage.getItem('ultronHistory');if(saved)chat.innerHTML=saved;}catch(e){}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
