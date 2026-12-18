@@ -1,28 +1,39 @@
+// Worker Cloudflare « ultrone-core » : relaie les messages d'ULTRON vers Gemini.
+// Secret à ajouter dans Cloudflare : GEMINI_API_KEY
+
+const CORS = {
+  "Access-Control-Allow-Origin": "https://dwindens.github.io",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+const SYSTEM = "Tu es ULTRON, l'assistant personnel de Dens. Réponds en français, de façon brève et directe.";
+
 export default {
-  async fetch(request, env) {
-    const h = {
-      'Access-Control-Allow-Origin': 'https://dwindens.github.io',
-      'Access-Control-Allow-Headers': 'Content-Type'
-    };
-    if (request.method === 'OPTIONS') return new Response(null, { headers: h });
-    const say = (reply, status = 200) => Response.json({ reply }, { status, headers: h });
-    if (request.method !== 'POST') return say('ULTRON en ligne.');
-    try {
-      const { message, code } = await request.json();
-      if (!env.CODE || code !== env.CODE) return say('Mot de passe incorrect. Écris « config ».', 401);
-      const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_KEY },
-        body: JSON.stringify({
-          system_instruction: { parts: [{ text: "Tu es ULTRON, assistant personnel. Réponds brièvement, dans la langue de l'utilisateur. Tu ne peux pas agir sur le téléphone." }] },
-          contents: [{ parts: [{ text: String(message).slice(0, 2000) }] }]
-        })
-      });
-      const d = await r.json();
-      if (!r.ok) return say('Erreur Gemini ' + r.status + ' : ' + (d.error?.message || ''), 502);
-      return say(d.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || 'Pas de réponse.');
-    } catch (e) {
-      return say('Erreur du serveur.', 500);
+  async fetch(req, env) {
+    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+    if (req.method !== "POST") return new Response("ULTRON core en ligne", { headers: CORS });
+
+    let body;
+    try { body = await req.json(); } catch (e) {
+      return new Response(JSON.stringify({ reply: "Requête illisible." }), { status: 400, headers: { ...CORS, "Content-Type": "application/json" } });
     }
-  }
+
+    const history = Array.isArray(body.history) ? body.history : [];
+    const contents = [
+      ...history.map(m => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: String(m.content) }] })),
+      { role: "user", parts: [{ text: String(body.message || "") }] },
+    ];
+
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: SYSTEM }] }, contents }),
+    });
+    const d = await r.json();
+    const reply = d.candidates?.[0]?.content?.parts?.map(p => p.text).join("")
+      || "Pas de réponse (" + (d.error?.message || r.status) + ")";
+
+    return new Response(JSON.stringify({ reply }), { headers: { ...CORS, "Content-Type": "application/json" } });
+  },
 };
